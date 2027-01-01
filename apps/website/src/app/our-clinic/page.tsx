@@ -1,12 +1,64 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, MessageCircle } from 'lucide-react'
-import { SOCIAL_LINKS } from '@mab/shared'
+import { MessageCircle } from 'lucide-react'
 import { EquipmentExplorer } from '@/components/explorers'
-import { CtaBand, PageHero, StatStrip } from '@/components/site'
+import { CtaBand, PageHero } from '@/components/site'
+import { InquiryButton } from '@/components/interactive'
 
 export const metadata = { title: 'Our Clinic' }
 
 export default function OurClinicPage() {
-  return <main><PageHero eyebrow="OUR CLINIC" title="Designed around your comfort." description="A modern, welcoming space where advanced dental care meets a calm and thoughtful experience. Every detail is designed with you in mind." image="/images/clinic-chair.jpg"><div className="hero-actions"><Link href="/book" className="button button-primary">Book Appointment <ArrowRight size={16} /></Link><a href={SOCIAL_LINKS.messenger} target="_blank" rel="noopener noreferrer" className="button button-outline"><MessageCircle size={17} /> Message Us</a></div><StatStrip items={[{ icon: 'shield', title: 'Modern facilities', detail: 'Clean, comfortable and welcoming' }, { icon: 'heart', title: 'Patient-centered', detail: 'A better experience at every visit' }, { icon: 'people', title: 'Trusted team', detail: 'Care with clarity and intention' }]} /></PageHero><section className="section section-tight"><div className="container"><EquipmentExplorer /></div></section><section className="split-feature split-feature-ivory"><div className="split-feature-image"><Image src="/images/clinic-signage.jpg" alt="M.A.B. Dental Clinic identity wall" fill sizes="(max-width: 800px) 100vw, 50vw" /></div><div className="split-feature-copy"><p className="eyebrow">OUR SPACE</p><h2>More than treatment. A better dental experience.</h2><p>From a welcoming reception to a considered treatment room, the clinic is arranged to support comfort, safety, and a calmer visit.</p><Link href="/contact" className="button button-primary">Talk to the clinic <ArrowRight size={16} /></Link></div></section><CtaBand /></main>
+  return (
+    <main>
+      <PageHero
+        title="Designed around your comfort."
+        description="A modern, welcoming space where thoughtful dentistry meets calm surroundings. Every detail is arranged to help you feel at ease."
+        image="/images/clinic-reception.jpg"
+        imageAlt="M.A.B. Dental Clinic warm fluted walnut and marble reception"
+      >
+        <div className="hero-actions">
+          <InquiryButton className="btn btn-primary" topic="Free consultation & assessment">
+            <MessageCircle size={16} /> Message on Facebook
+          </InquiryButton>
+          <Link href="/locations" className="btn btn-outline">
+            Find a branch
+          </Link>
+        </div>
+      </PageHero>
+
+      <section className="section">
+        <div className="container">
+          <EquipmentExplorer />
+        </div>
+      </section>
+
+      <section className="section section-limestone">
+        <div className="container craft-layout">
+          <div className="craft-visuals craft-visuals-single">
+            <div className="craft-lead">
+              <Image
+                src="/images/clinic-signage.jpg"
+                alt="M.A.B. Dental Clinic identity wall"
+                fill
+                sizes="(max-width: 820px) 100vw, 48vw"
+              />
+            </div>
+          </div>
+          <div className="craft-copy">
+            <h2>Clear care from your first message.</h2>
+            <p>
+              From your initial Facebook inquiry to your consultation and follow-up visits, our team focuses on honest explanations, comfortable treatment rooms, and reliable scheduling.
+            </p>
+            <div className="craft-actions">
+              <Link href="/contact" className="btn btn-primary">
+                Contact the clinic
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CtaBand />
+    </main>
+  )
 }

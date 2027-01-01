@@ -1,10 +1,38 @@
 import { MessageCircle } from 'lucide-react'
-import { SOCIAL_LINKS } from '@mab/shared'
+import { listPublicServices } from '@mab/server'
 import { ServiceExplorer } from '@/components/explorers'
 import { CtaBand, PageHero } from '@/components/site'
+import { InquiryButton } from '@/components/interactive'
 
 export const metadata = { title: 'Services' }
+export const dynamic = 'force-dynamic'
 
-export default function ServicesPage() {
-  return <main><PageHero eyebrow="OUR SERVICES" title="Find the care your smile needs." description="Comprehensive, modern dental care for you and your family. Explore by treatment category or start with the concern that brought you here." image="/images/clinic-detail.jpg"><div className="hero-actions"><a href="/book" className="button button-primary">Book Appointment</a><a href={SOCIAL_LINKS.messenger} target="_blank" rel="noopener noreferrer" className="button button-outline"><MessageCircle size={17} /> Message Us</a></div></PageHero><section className="section section-tight"><div className="container"><ServiceExplorer /></div></section><CtaBand /></main>
+export default async function ServicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ concern?: string }>
+}) {
+  const [services, params] = await Promise.all([listPublicServices(), searchParams])
+  return (
+    <main>
+      <PageHero
+        title="Find the care your smile needs."
+        description="Explore treatments by category, concern, or keyword. Not sure what fits? Start with a free consultation."
+        image="/images/service-preventive.jpg"
+        imageAlt="Minimalist preventive dental care tray"
+      >
+        <div className="hero-actions">
+          <InquiryButton className="btn btn-primary" topic="Free consultation & assessment">
+            <MessageCircle size={16} /> Message on Facebook
+          </InquiryButton>
+        </div>
+      </PageHero>
+      <section className="section section-tight">
+        <div className="container">
+          <ServiceExplorer services={services} initialConcern={params.concern || ''} />
+        </div>
+      </section>
+      <CtaBand />
+    </main>
+  )
 }

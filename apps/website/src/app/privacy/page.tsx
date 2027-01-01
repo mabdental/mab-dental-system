@@ -3,5 +3,34 @@ import { BUSINESS } from '@mab/shared'
 export const metadata = { title: 'Privacy Notice' }
 
 export default function PrivacyPage() {
-  return <main className="legal-page"><div className="container legal-container"><p className="eyebrow">PRIVACY NOTICE</p><h1>How M.A.B. Dental Clinic handles booking information.</h1><p className="legal-updated">A plain-language notice for the appointment request website.</p><section><h2>What we collect</h2><p>When you request an appointment, we collect your name, mobile number, optional email address, preferred branch, preferred date and time, and any optional message you choose to send. Please do not include detailed medical information in the public booking form.</p></section><section><h2>Why we use it</h2><p>We use this information to review your appointment request, contact you about availability, and maintain an operational appointment history for the clinic.</p></section><section><h2>Who can access it</h2><p>Access is limited to authorized clinic staff who need it for appointment coordination and clinic operations. Patient information is not publicly searchable.</p></section><section><h2>Retention and your choices</h2><p>Retention is configurable for the clinic’s operating needs. To request correction or deletion, contact {BUSINESS.email} and include enough context for the team to locate the request. We may need to verify the request before taking action.</p></section><section><h2>Questions</h2><p>For privacy questions, contact {BUSINESS.email}. This notice does not claim a legal certification or replace professional legal advice.</p></section></div></main>
+  return (
+    <main className="legal-page">
+      <div className="container legal-container">
+        <h1>Privacy notice.</h1>
+        <p className="legal-updated">How M.A.B. Dental Clinic handles website browsing and Facebook inquiries.</p>
+        <section>
+          <h2>No patient data stored by the message builder</h2>
+          <p>
+            The message composer on this website runs locally in your browser to help you draft a clear inquiry before opening Facebook. It does not submit or store your name, phone number, or dental notes on our website servers.
+          </p>
+        </section>
+        <section>
+          <h2>Messaging through Facebook</h2>
+          <p>
+            When you continue to our official Facebook page, any messages you send are governed by Facebook’s own privacy practices and handled directly by authorized clinic staff to coordinate appointments and answer questions.
+          </p>
+        </section>
+        <section>
+          <h2>Clinic records</h2>
+          <p>
+            Once an appointment is confirmed with the clinic, authorized staff record only the operational information needed for scheduling and visit coordination. To ask about correction or removal of clinic contact details, email {BUSINESS.email}.
+          </p>
+        </section>
+        <section>
+          <h2>Questions</h2>
+          <p>For privacy questions, contact {BUSINESS.email}. Please avoid sending sensitive medical records in public comments.</p>
+        </section>
+      </div>
+    </main>
+  )
 }

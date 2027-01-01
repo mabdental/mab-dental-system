@@ -1,4 +1,4 @@
-import { BRANCHES, BUSINESS, type AppointmentStatus } from '@mab/shared'
+import { BRANCHES, BUSINESS, SOCIAL_LINKS, type AppointmentStatus } from '@mab/shared'
 
 type DeliveryResult = {
   sent: boolean
@@ -191,7 +191,7 @@ function shell({ preheader, eyebrow, title, copy, context, statusLabel, statusCo
           <tr><td class="email-pad" style="padding:24px 42px 12px;">
             <table role="presentation" cellpadding="0" cellspacing="0" class="email-cta" style="width:auto;"><tr><td style="border-radius:999px;background:#c79b4b;"><a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;">${escapeHtml(ctaLabel)} &nbsp;→</a></td></tr></table>
           </td></tr>
-          <tr><td class="email-pad" style="padding:24px 42px 34px;"><p style="margin:0;color:#7d8c9a;font-size:13px;line-height:1.7;">Need help? Message the clinic or call your selected branch. A preferred schedule is a request until the clinic team confirms availability.</p></td></tr>
+          <tr><td class="email-pad" style="padding:24px 42px 34px;"><p style="margin:0;color:#7d8c9a;font-size:13px;line-height:1.7;">Need help? <a href="${escapeHtml(SOCIAL_LINKS.facebook)}" style="color:#123b68;font-weight:700;">Message our Facebook page</a> or call your selected branch. A preferred schedule is a request until the clinic team confirms availability.</p></td></tr>
           <tr><td class="email-pad" style="padding:20px 42px;background:#f7f1e6;"><p style="margin:0;color:#123b68;font-size:13px;font-weight:700;">${escapeHtml(BUSINESS.name)}</p><p style="margin:5px 0 0;color:#71808e;font-size:12px;line-height:1.6;">${escapeHtml(BUSINESS.hours.weekdayLabel)} · ${escapeHtml(BUSINESS.hours.weekday)}<br />${escapeHtml(BUSINESS.email)}</p></td></tr>
         </table>
         <p style="margin:18px 0 0;color:#8a99a6;font-size:11px;text-align:center;">This is an operational appointment message from ${escapeHtml(BUSINESS.name)}.</p>
@@ -242,7 +242,6 @@ async function sendBrevoMessage({ recipient, recipientName, subject, htmlContent
 }
 
 export async function sendAppointmentRequestEmail(context: AppointmentEmailContext): Promise<DeliveryResult> {
-  const settings = config()
   const title = 'We received your request.'
   const copy = 'Your preferred schedule is now with the clinic team for review. We will contact you through the details you provided once availability is checked.'
   const statusLabel = 'Pending clinic review'

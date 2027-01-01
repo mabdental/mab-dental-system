@@ -20,6 +20,20 @@ export type AppointmentStatus =
 export type PaymentStatus = 'UNPAID' | 'PARTIAL' | 'PAID' | 'VOID' | 'REFUNDED'
 export type PaymentMethod = 'Cash' | 'GCash' | 'Maya' | 'Bank Transfer' | 'Card' | 'Other'
 
+export const PAYMENT_STATUSES: PaymentStatus[] = ['UNPAID', 'PARTIAL', 'PAID', 'VOID', 'REFUNDED']
+export const PAYMENT_METHODS: PaymentMethod[] = ['Cash', 'GCash', 'Maya', 'Bank Transfer', 'Card', 'Other']
+export const APPOINTMENT_STATUSES: AppointmentStatus[] = [
+  'PENDING_REVIEW',
+  'CONFIRMED',
+  'RESCHEDULE_PROPOSED',
+  'CHECKED_IN',
+  'IN_TREATMENT',
+  'COMPLETED',
+  'CANCELLED',
+  'DECLINED',
+  'NO_SHOW',
+]
+
 export type Branch = {
   id: string
   slug: string
@@ -175,12 +189,13 @@ export const BUSINESS = {
   },
 } as const
 
+export const OFFICIAL_FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61583007269622'
+
 export const SOCIAL_LINKS = {
-  messenger:
-    'https://l.messenger.com/l.php?u=http%3A%2F%2Fmessenger.com%2Ft%2F875653832292951&h=AUBRnVV5jadkSuYBjsnL5sHul9eTiStc2eRt73MoS-LCqGvOBTKxoGsltDVqV6v0FE1Td7UNAZTaCEe9GU18g6i5rTsaMhpUmoOl-2qpFEgPv-1pxPSvmD3XKW1JdYyRyzKOnw',
-  instagram: 'https://www.instagram.com/mab_dentalclinic?stkn=MTRwYnd1cW0xYjN3bg==',
-  facebook: 'https://www.facebook.com/share/1RoDgiK1Ed/',
-  tiktok: 'https://www.tiktok.com/@mab.dental.clinic?_r=1&_t=ZS-99ZrBplCrBa',
+  messenger: process.env.NEXT_PUBLIC_MESSENGER_URL || OFFICIAL_FACEBOOK_PAGE,
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || OFFICIAL_FACEBOOK_PAGE,
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/mab_dentalclinic?stkn=MTRwYnd1cW0xYjN3bg==',
+  tiktok: process.env.NEXT_PUBLIC_TIKTOK_URL || 'https://www.tiktok.com/@mab.dental.clinic?_r=1&_t=ZS-99ZrBplCrBa',
 } as const
 
 export const BRANCHES: Branch[] = [
@@ -191,8 +206,11 @@ export const BRANCHES: Branch[] = [
     shortName: 'Valley 1',
     address: '138-C Barangay San Antonio, Valley 1, Parañaque City',
     plusCode: 'F2CC+3J Parañaque, Metro Manila',
+    latitude: 14.4701638,
+    longitude: 121.0215762,
     smartPhone: '0968 312 5797',
     globePhone: '0915 695 6460',
+    mapsUrl: 'https://maps.app.goo.gl/S1VQdmnS4mLz2tjdA',
     googleReviewUrl: 'https://g.page/r/CZHke-5ErCgREBM/review',
     isGoogleBusinessVerified: true,
     imageUrl: '/images/clinic-signage.jpg',
@@ -204,14 +222,29 @@ export const BRANCHES: Branch[] = [
     shortName: 'BF Homes / Irineville',
     address: 'Blk 4 Lot 13 Doña Irenea Ave., Irineville 1, BF Homes, Parañaque City',
     plusCode: 'F22M+QQ5 Parañaque, Metro Manila',
-    latitude: 14.451889,
-    longitude: 121.0345,
+    latitude: 14.4520067,
+    longitude: 121.0344907,
     smartPhone: '0961 608 4124',
     globePhone: '0954 438 5175',
+    mapsUrl: 'https://maps.app.goo.gl/W5GQ2EhJABLsnN7q6',
     isGoogleBusinessVerified: false,
-    imageUrl: '/images/clinic-lobby.jpg',
+    imageUrl: '/images/clinic-reception.jpg',
   },
 ]
+
+const CATEGORY_IMAGE_MAP: Record<string, string> = {
+  'Preventive / Periodontal': '/images/service-preventive.jpg',
+  'Restorative / Endodontic': '/images/service-restorative.jpg',
+  Orthodontic: '/images/service-orthodontic.jpg',
+  'Cosmetic / Prosthodontic': '/images/service-cosmetic.jpg',
+  'Surgical / Replacement': '/images/service-surgical.jpg',
+  Pediatric: '/images/service-pediatric.jpg',
+  Consultation: '/images/hero-treatment-suite.jpg',
+}
+
+export function getServiceImageForCategory(category: string): string {
+  return CATEGORY_IMAGE_MAP[category] ?? '/images/service-preventive.jpg'
+}
 
 const rootCanalFaq = [
   { question: 'Is root canal therapy painful?', answer: 'Modern numbing techniques are used to keep you comfortable. Your dentist will explain what to expect after examining your tooth.' },
@@ -221,8 +254,8 @@ const rootCanalFaq = [
 ]
 
 const genericFaq = [
-  { question: 'How do I know which treatment is right for me?', answer: 'Choose a consultation if you are unsure. A dentist will assess your needs and explain suitable options.' },
-  { question: 'Can I ask about treatment costs?', answer: 'Yes. Pricing is best discussed after an assessment because the recommended treatment can vary by case.' },
+  { question: 'How do I know which treatment is right for me?', answer: 'Choose a free consultation if you are unsure. A dentist will assess your needs and explain suitable options.' },
+  { question: 'Can I ask about treatment costs?', answer: 'Yes. Message our Facebook page for general guidance, or ask during your assessment because recommended treatments vary by case.' },
 ]
 
 const serviceSeed = [
@@ -263,17 +296,25 @@ export const SERVICES: Service[] = serviceSeed.map(([slug, name, category, short
   price: null,
   isActive: true,
   isFeatured: index < 6,
-  imageUrl: name === 'Root Canal Therapy' ? '/images/root-canal.jpg' : '/images/clinic-detail.jpg',
+  imageUrl: getServiceImageForCategory(category),
   concernTags:
     category === 'Preventive / Periodontal'
-      ? ['I want cleaner teeth']
+      ? name === 'Teeth Whitening'
+        ? ['I want to improve my smile', 'I want cleaner teeth']
+        : ['I want cleaner teeth']
       : category === 'Orthodontic'
         ? ['I want straighter teeth']
         : category === 'Surgical / Replacement'
-          ? ['I have missing teeth']
+          ? name === 'Tooth Extraction'
+            ? ['I have tooth pain', 'I have missing teeth']
+            : ['I have missing teeth']
           : category === 'Pediatric'
             ? ['My child needs dental care']
-            : ['I want to improve my smile', 'I’m not sure'],
+            : category === 'Restorative / Endodontic'
+              ? ['Root Canal Therapy', 'Pulpotomy', 'Pulpectomy'].includes(name)
+                ? ['I have tooth pain']
+                : ['I want to improve my smile', 'I’m not sure']
+              : ['I want to improve my smile', 'I’m not sure'],
   processSteps:
     name === 'Root Canal Therapy'
       ? ['Examination & diagnosis', 'Cleaning & disinfection', 'Shaping & sealing', 'Restoration']
@@ -292,7 +333,7 @@ export const CONSULTATION_SERVICE: Service = {
   price: null,
   isActive: true,
   isFeatured: false,
-  imageUrl: '/images/clinic-chair.jpg',
+  imageUrl: '/images/hero-treatment-suite.jpg',
   concernTags: ['I’m not sure'],
   processSteps: ['Share your concern', 'Meet with the clinic team', 'Discuss next steps'],
   faq: genericFaq,
@@ -318,8 +359,16 @@ export const CONCERNS = [
   'I’m not sure',
 ] as const
 
+export const INQUIRY_TOPICS = [
+  'Book an appointment',
+  'Free consultation & assessment',
+  'Ask about treatment pricing',
+  'Sunday by-appointment request',
+  'Reschedule or branch question',
+] as const
+
 export const EQUIPMENT = [
-  { id: 'chair', name: 'Comfortable Chair', label: 'Dental Chair', detail: 'Ergonomic support designed for a calmer, more relaxed visit.', imageUrl: '/images/clinic-chair.jpg' },
+  { id: 'chair', name: 'Ergonomic Chair', label: 'Dental Chair', detail: 'Supportive seating designed for a calmer, more relaxed visit.', imageUrl: '/images/hero-treatment-suite.jpg' },
   { id: 'light', name: 'Dental Light', label: 'Clinical Light', detail: 'Bright, focused illumination for precise and gentle treatment.', imageUrl: '/images/clinic-light.jpg' },
   { id: 'instruments', name: 'Instrument System', label: 'Instrument System', detail: 'Modern tools arranged for efficient, comfortable care.', imageUrl: '/images/clinic-instruments.jpg' },
   { id: 'rinse', name: 'Rinse System', label: 'Rinse System', detail: 'Convenient and hygienic support for a better treatment experience.', imageUrl: '/images/clinic-rinse.jpg' },
@@ -327,10 +376,10 @@ export const EQUIPMENT = [
 ] as const
 
 export const CLINIC_GALLERY = [
-  { id: 'chair', label: 'Treatment room', imageUrl: '/images/clinic-chair.jpg' },
-  { id: 'lobby', label: 'Reception area', imageUrl: '/images/clinic-lobby.jpg' },
+  { id: 'suite', label: 'Treatment suite', imageUrl: '/images/hero-treatment-suite.jpg' },
+  { id: 'reception', label: 'Reception area', imageUrl: '/images/clinic-reception.jpg' },
   { id: 'signage', label: 'Clinic identity', imageUrl: '/images/clinic-signage.jpg' },
-  { id: 'light', label: 'Dental light', imageUrl: '/images/clinic-light.jpg' },
+  { id: 'preventive', label: 'Hygiene & care tray', imageUrl: '/images/service-preventive.jpg' },
 ] as const
 
 export const PUBLIC_NAV = [
@@ -342,19 +391,51 @@ export const PUBLIC_NAV = [
   { href: '/contact', label: 'Contact' },
 ] as const
 
-export function getBranchBySlug(slug: string) {
-  return BRANCHES.find((branch) => branch.slug === slug)
+export function getBranchBySlug(slug: string, branches: Branch[] = BRANCHES) {
+  return branches.find((branch) => branch.slug === slug)
 }
 
-export function getServiceBySlug(slug: string) {
-  return SERVICES.find((service) => service.slug === slug) ?? (slug === CONSULTATION_SERVICE.slug ? CONSULTATION_SERVICE : undefined)
+export function getServiceBySlug(slug: string, services: Service[] = SERVICES) {
+  return services.find((service) => service.slug === slug) ?? (slug === CONSULTATION_SERVICE.slug ? CONSULTATION_SERVICE : undefined)
 }
 
 export function getDirectionsUrl(branch: Branch) {
+  if (branch.mapsUrl && /^https?:\/\//i.test(branch.mapsUrl)) return branch.mapsUrl
   const destination = branch.latitude && branch.longitude
     ? String(branch.latitude) + ',' + String(branch.longitude)
     : branch.address + ', ' + branch.plusCode
   return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination)
+}
+
+export function getMapEmbedUrl(branch: Branch) {
+  const query = branch.latitude && branch.longitude
+    ? `${branch.latitude},${branch.longitude}`
+    : `${branch.address}, ${branch.plusCode}`
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=17&output=embed`
+}
+
+export function buildFacebookInquiryMessage(options: {
+  branchName?: string
+  topic?: string
+  serviceName?: string
+  preferredDate?: string
+  preferredTime?: string
+  patientName?: string
+  note?: string
+}) {
+  const lines = ['Hi M.A.B. Dental Clinic!']
+  if (options.topic) lines.push(`Inquiry: ${options.topic}`)
+  if (options.branchName) lines.push(`Branch: ${options.branchName}`)
+  if (options.serviceName) lines.push(`Service: ${options.serviceName}`)
+  if (options.preferredDate) {
+    lines.push(
+      `Preferred schedule: ${options.preferredDate}${options.preferredTime ? ` at ${options.preferredTime}` : ''}`
+    )
+  }
+  if (options.patientName?.trim()) lines.push(`Name: ${options.patientName.trim()}`)
+  if (options.note?.trim()) lines.push(`Message: ${options.note.trim()}`)
+  lines.push('Thank you!')
+  return lines.join('\n')
 }
 
 export function normalizePhone(phone: string) {
@@ -363,4 +444,59 @@ export function normalizePhone(phone: string) {
 
 export function formatPeso(amount: number) {
   return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount)
+}
+
+export function getManilaDateString(date: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+  const year = parts.find((part) => part.type === 'year')?.value
+  const month = parts.find((part) => part.type === 'month')?.value
+  const day = parts.find((part) => part.type === 'day')?.value
+  return year && month && day ? `${year}-${month}-${day}` : date.toISOString().slice(0, 10)
+}
+
+function addManilaDays(ymd: string, deltaDays: number) {
+  const base = new Date(`${ymd}T12:00:00+08:00`)
+  base.setUTCDate(base.getUTCDate() + deltaDays)
+  return getManilaDateString(base)
+}
+
+function addManilaMonths(ymd: string, deltaMonths: number) {
+  const [y, m, d] = ymd.split('-').map(Number)
+  const target = new Date(Date.UTC(y, m - 1 + deltaMonths, Math.min(d, 28), 4, 0, 0))
+  return getManilaDateString(target)
+}
+
+export function getManilaRangeBounds(range: string, customStart?: string, customEnd?: string): { start: Date | null; end: Date | null } {
+  const today = getManilaDateString()
+  if (range === 'custom') {
+    const start = customStart ? new Date(`${customStart}T00:00:00+08:00`) : null
+    const end = customEnd ? new Date(`${customEnd}T23:59:59.999+08:00`) : null
+    return {
+      start: start && !Number.isNaN(start.getTime()) ? start : null,
+      end: end && !Number.isNaN(end.getTime()) ? end : null,
+    }
+  }
+  if (range === 'ALL') return { start: null, end: null }
+  let startYmd: string | null = null
+  if (range === '1') startYmd = today
+  else if (range === '7') startYmd = addManilaDays(today, -6)
+  else if (range === '30') startYmd = addManilaDays(today, -29)
+  else if (range === '3m') startYmd = addManilaMonths(today, -3)
+  else if (range === '6m') startYmd = addManilaMonths(today, -6)
+  return {
+    start: startYmd ? new Date(`${startYmd}T00:00:00+08:00`) : null,
+    end: null,
+  }
+}
+
+export function isDateWithinManilaRange(value: string | undefined, bounds: { start: Date | null; end: Date | null }) {
+  if (!value) return false
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return false
+  return (!bounds.start || date >= bounds.start) && (!bounds.end || date <= bounds.end)
 }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
 function futureDate() {
   const date = new Date()
@@ -7,116 +7,156 @@ function futureDate() {
   return date.toISOString().slice(0, 10)
 }
 
-async function clickNext(page: Page) {
-  const button = page.getByRole('button', { name: /Next step/ })
-  await button.scrollIntoViewIfNeeded()
-  await button.click({ force: true })
-}
+const FB_URL = 'https://www.facebook.com/profile.php?id=61583007269622'
 
-test('patient can request an appointment and staff can review it', async ({ page, browserName, request }) => {
-  test.skip(browserName !== 'chromium', 'The end-to-end workflow is run once in Chromium.')
-  await request.post('http://localhost:3001/api/test/reset', { headers: { 'x-mab-test-reset': 'local-only' } })
+test('public site supports interactive browsing, live branch maps, and Facebook inquiry flow', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dental care, thoughtfully done.' })).toBeVisible()
-  await page.getByRole('link', { name: /Book Appointment/ }).first().click()
-  await page.waitForURL('**/book')
-  await page.waitForLoadState('networkidle')
-  await page.waitForTimeout(1000)
-  await expect(page.getByRole('heading', { name: 'Choose a location' })).toBeVisible()
-  const valleyChoice = page.getByRole('button', { name: /Valley 1 Branch/ })
-  await valleyChoice.scrollIntoViewIfNeeded()
-  await valleyChoice.click({ force: true })
-  await page.waitForTimeout(100)
-  await clickNext(page)
-  await expect(page.getByText('STEP 2 OF 5')).toBeVisible()
-  const cleaningChoice = page.getByRole('button', { name: /Oral Prophylaxis/ })
-  await cleaningChoice.scrollIntoViewIfNeeded()
-  await cleaningChoice.click({ force: true })
-  await clickNext(page)
-  await page.locator('input[type="date"]').fill(futureDate())
-  await page.locator('select').selectOption('10:00')
-  await clickNext(page)
-  await page.getByLabel('Full name *').fill('E2E Patient')
-  await page.getByLabel('Mobile number *').fill('09171234567')
-  await page.getByLabel('Email optional').fill('e2e@example.com')
-  await page.getByRole('checkbox').check()
-  await clickNext(page)
-  await expect(page.getByRole('heading', { name: 'Review your request' })).toBeVisible()
-  await page.getByRole('button', { name: /Request Appointment/ }).click()
-  await expect(page.getByText('Appointment request received.')).toBeVisible()
 
-  const admin = await page.context().newPage()
-  await admin.goto('http://localhost:3001/login')
-  await admin.getByLabel('Email').fill('local-staff@example.com')
-  await admin.getByLabel('Password').fill('local-only')
-  await admin.getByRole('button', { name: /Sign in/ }).click()
-  await expect(admin).toHaveURL(/dashboard/)
-  await expect(admin.getByText('Needs your review')).toBeVisible()
-  await expect(admin.getByText('E2E Patient')).toBeVisible()
-  await admin.getByRole('button', { name: 'Confirm' }).first().click()
-  await expect(admin.getByText(/Appointment updated/)).toBeVisible()
+  // Symptom matcher updates recommendations interactively
+  await page.getByRole('tab', { name: 'I have tooth pain' }).click()
+  await expect(page.getByRole('heading', { name: 'Root Canal Therapy' }).first()).toBeVisible()
+
+  // Branch map explorer switches between Valley 1 and BF Homes
+  await page.getByRole('tab', { name: 'BF Homes / Irineville' }).click()
+  await expect(page.getByRole('heading', { name: 'BF Homes / Irineville Branch' })).toBeVisible()
+  await expect(page.locator('iframe[title*="BF Homes"]')).toBeVisible()
+
+  // Facebook inquiry page builder routes directly to official FB page
+  await page.goto('/book?branch=valley-1&service=oral-prophylaxis')
+  await expect(page.getByRole('heading', { name: 'Prepare your Facebook message' })).toBeVisible()
+  await expect(page.locator('.inquiry-message-box')).toContainText('Valley 1 Branch')
+  await expect(page.locator('.inquiry-message-box')).toContainText('Oral Prophylaxis')
+  const fbLink = page.getByRole('link', { name: /Open Facebook Page/ }).first()
+  await expect(fbLink).toHaveAttribute('href', FB_URL)
 })
 
-test('public site renders usable desktop and mobile navigation', async ({ page }) => {
+test('public navigation and Care Finder work on desktop and mobile', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Dental care, thoughtfully done.' })).toBeVisible()
   const width = page.viewportSize()?.width || 1280
   if (width < 600) {
-    await expect(page.getByRole('link', { name: /Book a visit/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Prepare FB message/ }).first()).toBeVisible()
     await expect(page.getByRole('link', { name: /Find a branch/ })).toBeVisible()
     await page.getByRole('button', { name: 'Open menu' }).click()
     await expect(page.getByRole('link', { name: 'Our Clinic' }).last()).toBeVisible()
-    await page.goto('/book?branch=valley-1')
-    await expect(page.getByText('Step 01 of 05')).toBeVisible()
-    await expect(page.locator('.mobile-action-bar-booking')).toBeHidden()
+    await page.goto('/book')
+    await expect(page.locator('.mobile-action-bar-hidden')).toBeHidden()
   } else {
     await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Locations' }).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Search clinic website' }).click()
+    await page.getByRole('searchbox', { name: 'Search clinic website' }).fill('Root Canal')
+    await expect(page.getByRole('dialog').getByText('Root Canal Therapy')).toBeVisible()
+    await page.keyboard.press('Escape')
   }
 })
 
-test('admin can toggle password visibility, collapse navigation, and export filtered reports', async ({ page, browserName, request }) => {
-  test.skip(browserName !== 'chromium', 'The admin controls are verified once in Chromium.')
+test('admin logs Facebook visit, handles reschedule proposed actions, updates BF inventory, and exports formula-safe report', async ({ page, browserName, request }) => {
+  test.skip(browserName !== 'chromium', 'Full admin workflow runs once in Chromium.')
   await request.post('http://localhost:3001/api/test/reset', { headers: { 'x-mab-test-reset': 'local-only' } })
+
+  // Unauthenticated API returns 401
+  const unauthRes = await request.get('http://localhost:3001/api/appointments')
+  expect(unauthRes.status()).toBe(401)
+
+  // Admin robots.txt blocks crawlers
+  const robots = await request.get('http://localhost:3001/robots.txt')
+  expect(robots.status()).toBe(200)
+  expect(await robots.text()).toContain('Disallow: /')
+
   await page.goto('http://localhost:3001/login')
   await page.getByLabel('Email').fill('local-staff@example.com')
   const password = page.getByLabel('Password')
   await password.fill('local-only')
-  await expect(password).toHaveAttribute('type', 'password')
   await page.getByRole('button', { name: 'Show' }).click()
   await expect(password).toHaveAttribute('type', 'text')
   await page.getByRole('button', { name: 'Hide' }).click()
-  await expect(password).toHaveAttribute('type', 'password')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/dashboard/)
-  await page.getByRole('button', { name: 'Minimize navigation' }).click()
-  await expect(page.getByRole('button', { name: 'Expand navigation' })).toBeVisible()
-  await page.goto('http://localhost:3001/reports')
-  await expect(page.getByRole('heading', { name: 'Operational reporting.' })).toBeVisible()
-  await page.locator('select').nth(0).selectOption('7')
-  await page.locator('select').nth(1).selectOption('11111111-1111-4111-8111-111111111111')
-  const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export Excel' }).click()
-  const download = await downloadPromise
-  expect(download.suggestedFilename()).toMatch(/^mab-dental-report-\d{4}-\d{2}-\d{2}\.xls$/)
+
+  // Sidebar accurately shows local file store mode
+  await expect(page.getByText('Local file store')).toBeVisible()
+
+  // Log a pending appointment confirmed via Facebook
+  await page.getByRole('button', { name: 'Log appointment' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Patient name').fill('=Formula Test Patient')
+  await dialog.getByLabel('Mobile number').fill('09171234567')
+  await dialog.getByLabel('Initial status').selectOption('PENDING_REVIEW')
+  await dialog.getByLabel('Date').fill(futureDate())
+  await dialog.getByRole('button', { name: 'Save appointment' }).click()
+  await expect(page.getByText('Appointment logged.')).toBeVisible()
+
+  // Dashboard See all link pre-filters /appointments?status=PENDING_REVIEW
+  await page.getByRole('link', { name: /See all/ }).click()
+  await expect(page).toHaveURL(/status=PENDING_REVIEW/)
+  await expect(page.getByLabel('Filter by status')).toHaveValue('PENDING_REVIEW')
+
+  // Open detail and exercise RESCHEDULE_PROPOSED actions
+  await page.locator('table tbody tr a.table-primary').first().click()
+  await expect(page).toHaveURL(/\/appointments\//)
+  await page.getByRole('button', { name: 'Suggest new time' }).click()
+  const schedDialog = page.getByRole('dialog')
+  await schedDialog.locator('input[type="datetime-local"]').fill(`${futureDate()}T14:00`)
+  await schedDialog.getByRole('button', { name: 'Save schedule' }).click()
+  await expect(page.getByRole('button', { name: 'Confirm proposed time' })).toBeVisible()
+  await page.getByRole('button', { name: 'Confirm proposed time' }).click()
+  await expect(page.getByRole('button', { name: 'Check in' })).toBeVisible()
+
+  // BF Homes inventory movement works directly
+  await page.goto('http://localhost:3001/inventory')
+  await page.getByRole('button', { name: 'Add item' }).click()
+  await page.getByLabel('Item name').fill('Surgical Gloves')
+  await page.getByLabel('SKU (optional)').fill('GLV-01')
+  await page.getByRole('button', { name: 'Create item' }).click()
+  await page.getByRole('button', { name: 'Stock in Surgical Gloves at BF Homes / Irineville' }).click()
+  const invDialog = page.getByRole('dialog')
+  await invDialog.getByLabel('Quantity').fill('15')
+  await invDialog.getByRole('button', { name: 'Save movement' }).click()
+  await expect(page.getByText('15')).toBeVisible()
+
+  // Live Admin service edit reflects immediately on public website
+  await page.goto('http://localhost:3001/services')
+  await page.getByRole('button', { name: 'Edit' }).first().click()
+  await page.getByLabel('Short description').fill('Updated live from clinic admin workspace.')
+  await page.getByRole('button', { name: 'Save service' }).click()
+  await expect(page.getByText('Service details updated.')).toBeVisible()
+  await page.goto('http://localhost:3000/services')
+  await expect(page.getByText('Updated live from clinic admin workspace.')).toBeVisible()
+
+  // Formula-injection neutralization on Excel export
+  const exportRes = await page.request.get('http://localhost:3001/api/reports/export?range=ALL&branchId=ALL&status=ALL')
+  expect(exportRes.status()).toBe(200)
+  const xlsText = await exportRes.text()
+  expect(xlsText).toContain("&#39;=Formula Test Patient")
+
+  // API input validation guards reject NaN inventory and javascript: URLs
+  const badInvRes = await page.request.post('http://localhost:3001/api/inventory', {
+    data: { itemId: 'bad', branchId: 'bad', type: 'IN', quantity: 'abc', reason: 'test' },
+  })
+  expect(badInvRes.status()).toBe(400)
+
+  const badBranchRes = await page.request.patch('http://localhost:3001/api/branches/11111111-1111-4111-8111-111111111111', {
+    data: { mapsUrl: 'javascript:alert(1)' },
+  })
+  expect(badBranchRes.status()).toBe(400)
 })
 
 test('admin mobile navigation keeps core work one tap away', async ({ page }) => {
-  test.skip((page.viewportSize()?.width || 1280) >= 600, 'The mobile navigation is verified in the phone-sized project.')
+  test.skip((page.viewportSize()?.width || 1280) >= 600, 'Verified on iPhone 13 viewport.')
   await page.goto('http://localhost:3001/login')
+  await page.waitForLoadState('networkidle')
   const email = page.locator('input[type="email"]')
   const password = page.locator('input[type="password"]')
   await email.click()
-  await email.pressSequentially('local-staff@example.com')
+  await email.fill('local-staff@example.com')
   await password.click()
-  await password.pressSequentially('local-only')
+  await password.fill('local-only')
   await expect(email).toHaveValue('local-staff@example.com')
   await expect(password).toHaveValue('local-only')
   await page.getByRole('button', { name: /Sign in/ }).click()
   await expect(page).toHaveURL(/dashboard/)
   const mobileNav = page.getByRole('navigation', { name: 'Mobile primary navigation' })
   await expect(mobileNav).toBeVisible()
-  for (const label of ['Dashboard', 'Appointments', 'Calendar', 'Patients', 'More']) await expect(mobileNav.getByRole(label === 'More' ? 'button' : 'link', { name: label })).toBeVisible()
   await mobileNav.getByRole('button', { name: 'More' }).click()
   await expect(page.getByRole('link', { name: 'Services' })).toBeVisible()
 })

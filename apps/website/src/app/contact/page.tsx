@@ -1,17 +1,146 @@
 import Link from 'next/link'
-import { ArrowRight, Camera, Clock3, Globe2, Mail, MapPin, MessageCircle, Phone, Smartphone } from 'lucide-react'
-import { BRANCHES, BUSINESS, SOCIAL_LINKS, getDirectionsUrl } from '@mab/shared'
+import { Camera, Clock3, Globe2, Mail, MapPin, MessageCircle, Phone, Smartphone } from 'lucide-react'
+import { BUSINESS, SOCIAL_LINKS, getDirectionsUrl } from '@mab/shared'
+import { listPublicBranches } from '@mab/server'
 import { CtaBand, ContactCard, FaqAccordion, PageHero, SectionHeading } from '@/components/site'
+import { BranchMapExplorer, InquiryButton } from '@/components/interactive'
 
 export const metadata = { title: 'Contact' }
+export const dynamic = 'force-dynamic'
 
 const faqs = [
-  { question: 'How do I book an appointment?', answer: 'Use the Book Appointment page to send a preferred branch, service, date, time, and contact details. The clinic will review and confirm availability.' },
-  { question: 'What are your clinic hours?', answer: BUSINESS.hours.weekdayLabel + ': ' + BUSINESS.hours.weekday + '. Sunday: ' + BUSINESS.hours.sunday + '.' },
-  { question: 'Can I ask about treatment costs?', answer: 'Yes. Message the team or ask during a consultation. Pricing depends on the treatment plan and is not published here without verified clinic information.' },
-  { question: 'Which branch should I visit?', answer: 'Choose the branch most convenient for you. The locations page has verified addresses, phone numbers, and directions.' },
+  {
+    question: 'How do I book an appointment or ask a question?',
+    answer: 'All inquiries and scheduling happen directly through our official M.A.B. Dental Clinic Facebook page. You can prepare your message here or tap Message on Facebook anytime.',
+  },
+  {
+    question: 'What are your clinic hours?',
+    answer: `${BUSINESS.hours.weekdayLabel}: ${BUSINESS.hours.weekday}. Sunday: ${BUSINESS.hours.sunday}.`,
+  },
+  {
+    question: 'Can I ask about treatment costs?',
+    answer: 'Yes. Send a message on our Facebook page for general guidance. Final treatment pricing depends on your in-person assessment.',
+  },
+  {
+    question: 'Which branch should I visit?',
+    answer: 'Visit whichever branch is closer to you in Parañaque City — Valley 1 or BF Homes / Irineville. Both locations share the same clinic hours.',
+  },
 ]
 
-export default function ContactPage() {
-  return <main><PageHero eyebrow="GET IN TOUCH" title="We’re here to help." description="Have a question? Ready to book an appointment? Our friendly team is just a message away. We’re here to make your dental care experience easy, convenient, and worry-free." image="/images/clinic-signage.jpg"><div className="hero-actions"><a href={SOCIAL_LINKS.messenger} target="_blank" rel="noopener noreferrer" className="button button-primary"><MessageCircle size={17} /> Message Us <ArrowRight size={16} /></a><Link href="/book" className="button button-outline">Book Appointment</Link></div></PageHero><section className="section"><div className="container"><SectionHeading eyebrow="CONTACT INFORMATION" title="Let’s stay connected." description="Reach us through your preferred channel. We’re always happy to hear from you." /><div className="contact-grid"><ContactCard icon={<MessageCircle size={22} />} title="Messenger" action={<a href={SOCIAL_LINKS.messenger} target="_blank" rel="noopener noreferrer" className="button button-primary button-small">Message Us <ArrowRight size={15} /></a>}><p>Message us for the fastest response.</p></ContactCard><ContactCard icon={<Phone size={22} />} title="Phone"><div className="stacked-links">{BRANCHES.map((branch) => <span key={branch.id}><strong>{branch.shortName}</strong><a href={'tel:' + branch.smartPhone.replace(/\s/g, '')}>{branch.smartPhone}</a><a href={'tel:' + branch.globePhone.replace(/\s/g, '')}>{branch.globePhone}</a></span>)}</div></ContactCard><ContactCard icon={<Mail size={22} />} title="Email"><a href={'mailto:' + BUSINESS.email}>{BUSINESS.email}</a><p>We’ll get back to you as soon as possible.</p></ContactCard><ContactCard icon={<Clock3 size={22} />} title="Clinic Hours"><p>{BUSINESS.hours.weekdayLabel}<br />{BUSINESS.hours.weekday}</p><p>Sunday<br />{BUSINESS.hours.sunday}</p></ContactCard><ContactCard icon={<MapPin size={22} />} title={BRANCHES[0].name}><p>{BRANCHES[0].address}</p><a href={getDirectionsUrl(BRANCHES[0])} target="_blank" rel="noopener noreferrer" className="text-link">Get Directions <ArrowRight size={15} /></a></ContactCard><ContactCard icon={<MapPin size={22} />} title={BRANCHES[1].name}><p>{BRANCHES[1].address}</p><a href={getDirectionsUrl(BRANCHES[1])} target="_blank" rel="noopener noreferrer" className="text-link">Get Directions <ArrowRight size={15} /></a></ContactCard></div><div className="social-strip"><span>Follow M.A.B. Dental Clinic</span><a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer"><Globe2 size={18} /> Facebook</a><a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer"><Camera size={18} /> Instagram</a><a href={SOCIAL_LINKS.tiktok} target="_blank" rel="noopener noreferrer"><Smartphone size={18} /> TikTok</a></div></div></section><section className="section section-soft"><div className="container faq-columns contact-faq"><div><p className="eyebrow">COMMON QUESTIONS</p><h2>Need more information?</h2><p>If you still have questions, message the team or send an appointment request and we’ll help you choose a next step.</p><a href={SOCIAL_LINKS.messenger} target="_blank" rel="noopener noreferrer" className="button button-outline"><MessageCircle size={17} /> Message Us <ArrowRight size={16} /></a></div><FaqAccordion items={faqs} /></div></section><CtaBand /></main>
+export default async function ContactPage() {
+  const branches = await listPublicBranches()
+
+  return (
+    <main>
+      <PageHero
+        title="We’re here to help."
+        description="Have a question or ready to plan a visit? Message our official Facebook page directly, or reach either Parañaque branch by phone."
+        image="/images/clinic-reception.jpg"
+        imageAlt="M.A.B. Dental Clinic reception desk"
+      >
+        <div className="hero-actions">
+          <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            <MessageCircle size={16} /> Open Facebook Page
+          </a>
+          <Link href="/book" className="btn btn-outline">
+            Prepare message
+          </Link>
+        </div>
+      </PageHero>
+
+      <section className="section">
+        <div className="container">
+          <SectionHeading
+            title="Stay connected."
+            description="Facebook is our primary channel for appointments, pricing inquiries, and Sunday requests."
+          />
+          <div className="contact-grid">
+            <ContactCard
+              icon={<MessageCircle size={20} />}
+              title="Facebook Page"
+              action={
+                <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                  Message on Facebook
+                </a>
+              }
+            >
+              <p>Fastest way to ask about schedules, treatment options, and Sunday availability.</p>
+            </ContactCard>
+
+            <ContactCard icon={<Phone size={20} />} title="Phone">
+              <div className="stacked-links">
+                {branches.map((branch) => (
+                  <span key={branch.id}>
+                    <strong>{branch.shortName}</strong>
+                    <a href={'tel:' + branch.smartPhone.replace(/\s/g, '')}>{branch.smartPhone}</a>
+                    <a href={'tel:' + branch.globePhone.replace(/\s/g, '')}>{branch.globePhone}</a>
+                  </span>
+                ))}
+              </div>
+            </ContactCard>
+
+            <ContactCard icon={<Mail size={20} />} title="Email">
+              <a href={'mailto:' + BUSINESS.email}>{BUSINESS.email}</a>
+              <p>For general written correspondence.</p>
+            </ContactCard>
+
+            <ContactCard icon={<Clock3 size={20} />} title="Clinic Hours">
+              <p>
+                {BUSINESS.hours.weekdayLabel}<br />
+                {BUSINESS.hours.weekday}
+              </p>
+              <p>
+                Sunday<br />
+                {BUSINESS.hours.sunday}
+              </p>
+            </ContactCard>
+
+            {branches.map((branch) => (
+              <ContactCard key={branch.id} icon={<MapPin size={20} />} title={branch.name}>
+                <p>{branch.address}</p>
+                <a href={getDirectionsUrl(branch)} target="_blank" rel="noopener noreferrer" className="text-action">
+                  Open Google Maps
+                </a>
+              </ContactCard>
+            ))}
+          </div>
+
+          <div className="social-strip">
+            <span>Follow M.A.B. Dental Clinic</span>
+            <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer">
+              <Globe2 size={17} /> Facebook
+            </a>
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer">
+              <Camera size={17} /> Instagram
+            </a>
+            <a href={SOCIAL_LINKS.tiktok} target="_blank" rel="noopener noreferrer">
+              <Smartphone size={17} /> TikTok
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-limestone">
+        <div className="container">
+          <SectionHeading title="Find us on the map." />
+          <BranchMapExplorer branches={branches} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container faq-columns">
+          <div>
+            <h2>Common questions.</h2>
+            <p>Still unsure what to ask? Use our quick message helper to organize your inquiry before opening Facebook.</p>
+            <InquiryButton className="btn btn-outline" topic="Free consultation & assessment">
+              <MessageCircle size={16} /> Prepare inquiry
+            </InquiryButton>
+          </div>
+          <FaqAccordion items={faqs} />
+        </div>
+      </section>
+
+      <CtaBand />
+    </main>
+  )
 }
