@@ -233,17 +233,45 @@ export const BRANCHES: Branch[] = [
 ]
 
 const CATEGORY_IMAGE_MAP: Record<string, string> = {
-  'Preventive / Periodontal': '/images/service-preventive.jpg',
-  'Restorative / Endodontic': '/images/service-restorative.jpg',
-  Orthodontic: '/images/service-orthodontic.jpg',
-  'Cosmetic / Prosthodontic': '/images/service-cosmetic.jpg',
-  'Surgical / Replacement': '/images/service-surgical.jpg',
-  Pediatric: '/images/service-pediatric.jpg',
+  'Preventive / Periodontal': '/images/service-oral-prophylaxis.jpg',
+  'Restorative / Endodontic': '/images/service-root-canal-therapy.jpg',
+  Orthodontic: '/images/service-orthodontic-treatment.jpg',
+  'Cosmetic / Prosthodontic': '/images/service-veneers.jpg',
+  'Surgical / Replacement': '/images/service-dental-implant.jpg',
+  Pediatric: '/images/service-pediatric-dentistry.jpg',
   Consultation: '/images/hero-treatment-suite.jpg',
 }
 
+export const SERVICE_IMAGE_MAP: Record<string, string> = {
+  'oral-prophylaxis': '/images/service-oral-prophylaxis.jpg',
+  'teeth-whitening': '/images/service-teeth-whitening.jpg',
+  'deep-scaling-root-planing': '/images/service-deep-scaling-root-planing.jpg',
+  'pit-and-fissure-sealant': '/images/service-pit-and-fissure-sealant.jpg',
+  'periodontal-treatment': '/images/service-periodontal-treatment.jpg',
+  'composite-restoration': '/images/service-composite-restoration.jpg',
+  pulpotomy: '/images/service-pulpotomy.jpg',
+  pulpectomy: '/images/service-pulpectomy.jpg',
+  'root-canal-therapy': '/images/service-root-canal-therapy.jpg',
+  'stainless-steel-crown': '/images/service-stainless-steel-crown.jpg',
+  'crowns-fixed-bridge': '/images/service-crowns-fixed-bridge.jpg',
+  'tooth-extraction': '/images/service-tooth-extraction.jpg',
+  'dental-implant': '/images/service-dental-implant.jpg',
+  dentures: '/images/service-dentures.jpg',
+  veneers: '/images/service-veneers.jpg',
+  'gum-contouring': '/images/service-gum-contouring.jpg',
+  'orthodontic-treatment': '/images/service-orthodontic-treatment.jpg',
+  retainer: '/images/service-retainer.jpg',
+  expander: '/images/service-expander.jpg',
+  'mouth-guard': '/images/service-mouth-guard.jpg',
+  'pediatric-dentistry': '/images/service-pediatric-dentistry.jpg',
+}
+
 export function getServiceImageForCategory(category: string): string {
-  return CATEGORY_IMAGE_MAP[category] ?? '/images/service-preventive.jpg'
+  return CATEGORY_IMAGE_MAP[category] ?? '/images/service-oral-prophylaxis.jpg'
+}
+
+export function getServiceImage(slug: string, category: string): string {
+  return SERVICE_IMAGE_MAP[slug] ?? getServiceImageForCategory(category)
 }
 
 const rootCanalFaq = [
@@ -296,7 +324,7 @@ export const SERVICES: Service[] = serviceSeed.map(([slug, name, category, short
   price: null,
   isActive: true,
   isFeatured: index < 6,
-  imageUrl: getServiceImageForCategory(category),
+  imageUrl: getServiceImage(slug, category),
   concernTags:
     category === 'Preventive / Periodontal'
       ? name === 'Teeth Whitening'
@@ -379,7 +407,7 @@ export const CLINIC_GALLERY = [
   { id: 'suite', label: 'Treatment suite', imageUrl: '/images/hero-treatment-suite.jpg' },
   { id: 'reception', label: 'Reception area', imageUrl: '/images/clinic-reception.jpg' },
   { id: 'signage', label: 'Clinic identity', imageUrl: '/images/clinic-signage.jpg' },
-  { id: 'preventive', label: 'Hygiene & care tray', imageUrl: '/images/service-preventive.jpg' },
+  { id: 'consultation', label: 'Clinical consultation', imageUrl: '/images/services-hero.jpg' },
 ] as const
 
 export const PUBLIC_NAV = [

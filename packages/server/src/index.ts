@@ -20,6 +20,7 @@ import {
   Service,
   StaffProfile,
   AuditLog,
+  getServiceImage,
   getServiceImageForCategory,
   normalizePhone,
 } from '@mab/shared'
@@ -702,7 +703,10 @@ export function moveLocalInventory(
 }
 
 export function listLocalServices() {
-  return readDb().services
+  return readDb().services.map((service) => ({
+    ...service,
+    imageUrl: getServiceImage(service.slug, service.category),
+  }))
 }
 
 export function updateLocalService(id: string, patch: Partial<Service>, actor?: SessionActor) {
@@ -907,11 +911,13 @@ function mapBranch(value: unknown): Branch {
 function mapService(value: unknown): Service {
   const row = asRow(value)
   const fallback = SERVICES.find((item) => item.id === optionalString(row.id) || item.slug === optionalString(row.slug))
+  const slug = stringValue(row.slug, fallback?.slug)
   const category = stringValue(row.category, fallback?.category)
+  const imageUrl = getServiceImage(slug, category)
   return {
     ...(fallback ?? {
       id: stringValue(row.id),
-      slug: stringValue(row.slug),
+      slug,
       name: stringValue(row.name),
       category,
       shortDescription: stringValue(row.short_description),
@@ -920,13 +926,13 @@ function mapService(value: unknown): Service {
       price: row.price === null || row.price === undefined ? null : numberValue(row.price),
       isActive: booleanValue(row.is_active, true),
       isFeatured: booleanValue(row.is_featured),
-      imageUrl: getServiceImageForCategory(category),
+      imageUrl,
       concernTags: [],
       processSteps: [],
       faq: [],
     }),
     id: stringValue(row.id, fallback?.id),
-    slug: stringValue(row.slug, fallback?.slug),
+    slug,
     name: stringValue(row.name, fallback?.name),
     category,
     shortDescription: stringValue(row.short_description, fallback?.shortDescription),
@@ -935,7 +941,7 @@ function mapService(value: unknown): Service {
     price: row.price === null || row.price === undefined ? (fallback?.price ?? null) : numberValue(row.price),
     isActive: booleanValue(row.is_active, fallback?.isActive ?? true),
     isFeatured: booleanValue(row.is_featured, fallback?.isFeatured ?? false),
-    imageUrl: getServiceImageForCategory(category),
+    imageUrl,
     concernTags: arrayValue<string>(row.concern_tags, fallback?.concernTags ?? []),
     processSteps: arrayValue<string>(row.process_steps, fallback?.processSteps ?? []),
     faq: arrayValue<{ question: string; answer: string }>(row.faq, fallback?.faq ?? []),

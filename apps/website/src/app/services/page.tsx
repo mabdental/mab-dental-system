@@ -18,8 +18,8 @@ export default async function ServicesPage({
       <PageHero
         title="Find the care your smile needs."
         description="Explore treatments by category, concern, or keyword. Not sure what fits? Start with a free consultation."
-        image="/images/service-preventive.jpg"
-        imageAlt="Minimalist preventive dental care tray"
+        image="/images/services-hero.jpg"
+        imageAlt="Dentist discussing a personalized dental care plan with a patient"
       >
         <div className="hero-actions">
           <InquiryButton className="btn btn-primary" topic="Free consultation & assessment">
